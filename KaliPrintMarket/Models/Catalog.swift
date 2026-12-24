@@ -1,13 +1,38 @@
 import SwiftUI
 
-enum ProductCategory: String, Codable, CaseIterable, Identifiable {
+enum StorefrontFilter: String, CaseIterable, Identifiable {
     case all = "All"
-    case apparel = "Apparel"
-    case accessories = "Accessories"
-    case home = "Home & Art"
-    case print3D = "3D Print"
+    case print3D = "3D Prints"
+    case artsCrafts = "Arts & Crafts"
+    case apparel = "Shirts & Apparel"
+    case stickersMerch = "Stickers & Merch"
+    case creatorDrops = "Creator Drops"
 
     var id: String { rawValue }
+}
+
+enum ProductLine: String, Codable, CaseIterable, Identifiable {
+    case print3D = "3D Prints"
+    case artsCrafts = "Arts & Crafts"
+    case podMerch = "POD Merch"
+
+    var id: String { rawValue }
+}
+
+enum ProductCategory: String, Codable, CaseIterable, Identifiable {
+    case all = "All"
+    case print3D = "3D Prints"
+    case artsCrafts = "Arts & Crafts"
+    case apparel = "Shirts & Apparel"
+    case stickersMerch = "Stickers & Merch"
+
+    var id: String { rawValue }
+}
+
+enum MockupStyle {
+    case hoodie, tee, crew, sticker, holoSticker, tote, phone, mug, poster, hat
+    case deskGear, lampDecor, keychain, print3D
+    case canvas, resin, giftSet
 }
 
 enum ProductBase: String, Codable, CaseIterable, Identifiable {
@@ -15,27 +40,50 @@ enum ProductBase: String, Codable, CaseIterable, Identifiable {
     case heavyweightTee
     case fleeceCrewneck
     case stickerPack
+    case holographicStickers
     case toteBag
     case phoneCase
     case ceramicMug
     case artPoster
     case dadHat
+    case gamingDeskGear
+    case homeDecorLamps
+    case keychainsCharms
     case custom3DPrint
+    case paintedCanvas
+    case resinCrafts
+    case giftSets
 
     var id: String { rawValue }
+
+    static let filamentSwatches: [ProductSwatch] = [
+        ProductSwatch(id: "matteBlack", name: "Matte Black", hex: "1A1A1D"),
+        ProductSwatch(id: "snowWhite", name: "Snow White", hex: "F4F1EA"),
+        ProductSwatch(id: "silkGold", name: "Silk Gold", hex: "C9A45A"),
+        ProductSwatch(id: "galaxyViolet", name: "Galaxy Violet", hex: "5B3F9A"),
+        ProductSwatch(id: "metallicSilver", name: "Metallic Silver", hex: "C0C4CC"),
+        ProductSwatch(id: "amsMulti", name: "Multi-Color AMS", hex: "8B6AD9")
+    ]
 
     var name: String {
         switch self {
         case .oversizedHoodie: return "Oversized Hoodie"
         case .heavyweightTee: return "Heavyweight Tee"
         case .fleeceCrewneck: return "Fleece Crewneck"
-        case .stickerPack: return "Die-Cut Vinyl Sticker Pack"
+        case .stickerPack: return "Die-Cut Vinyl Stickers"
+        case .holographicStickers: return "Holographic Stickers"
         case .toteBag: return "Canvas Tote Bag"
         case .phoneCase: return "Tough Phone Case"
         case .ceramicMug: return "Ceramic Mug"
         case .artPoster: return "Matte Art Poster"
-        case .dadHat: return "Embroidered Dad Hat"
-        case .custom3DPrint: return "Custom 3D Print"
+        case .dadHat: return "Embroidered Hat"
+        case .gamingDeskGear: return "3D Printed Gaming & Desk Gear"
+        case .homeDecorLamps: return "3D Printed Home Decor & Lamps"
+        case .keychainsCharms: return "3D Printed Keychains, Charms & Figures"
+        case .custom3DPrint: return "Custom 3D Print Order"
+        case .paintedCanvas: return "Custom Painted Canvas & Wall Art"
+        case .resinCrafts: return "Handmade Craft & Resin Pieces"
+        case .giftSets: return "Personalized Craft Gift Sets & Keepsakes"
         }
     }
 
@@ -45,12 +93,30 @@ enum ProductBase: String, Codable, CaseIterable, Identifiable {
         case .heavyweightTee: return 28
         case .fleeceCrewneck: return 42
         case .stickerPack: return 8
+        case .holographicStickers: return 10
         case .toteBag: return 22
         case .phoneCase: return 26
         case .ceramicMug: return 18
         case .artPoster: return 24
         case .dadHat: return 29
+        case .gamingDeskGear: return 32
+        case .homeDecorLamps: return 38
+        case .keychainsCharms: return 12
         case .custom3DPrint: return 35
+        case .paintedCanvas: return 48
+        case .resinCrafts: return 24
+        case .giftSets: return 36
+        }
+    }
+
+    var line: ProductLine {
+        switch self {
+        case .gamingDeskGear, .homeDecorLamps, .keychainsCharms, .custom3DPrint:
+            return .print3D
+        case .paintedCanvas, .resinCrafts, .giftSets:
+            return .artsCrafts
+        default:
+            return .podMerch
         }
     }
 
@@ -58,12 +124,22 @@ enum ProductBase: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .oversizedHoodie, .heavyweightTee, .fleeceCrewneck, .dadHat:
             return .apparel
-        case .stickerPack, .toteBag, .phoneCase:
-            return .accessories
-        case .ceramicMug, .artPoster:
-            return .home
-        case .custom3DPrint:
+        case .stickerPack, .holographicStickers, .toteBag, .phoneCase, .ceramicMug, .artPoster:
+            return .stickersMerch
+        case .gamingDeskGear, .homeDecorLamps, .keychainsCharms, .custom3DPrint:
             return .print3D
+        case .paintedCanvas, .resinCrafts, .giftSets:
+            return .artsCrafts
+        }
+    }
+
+    var storefrontFilter: StorefrontFilter {
+        switch category {
+        case .all: return .all
+        case .print3D: return .print3D
+        case .artsCrafts: return .artsCrafts
+        case .apparel: return .apparel
+        case .stickersMerch: return .stickersMerch
         }
     }
 
@@ -77,6 +153,8 @@ enum ProductBase: String, Codable, CaseIterable, Identifiable {
             return "Soft fleece crewneck with a clean front print panel."
         case .stickerPack:
             return "Weatherproof die-cut vinyl stickers, packed as a custom set."
+        case .holographicStickers:
+            return "Shimmer holographic stickers with a custom die-cut edge."
         case .toteBag:
             return "Natural canvas tote with a wide front print area."
         case .phoneCase:
@@ -86,9 +164,21 @@ enum ProductBase: String, Codable, CaseIterable, Identifiable {
         case .artPoster:
             return "Museum-weight matte poster for wall-ready artwork."
         case .dadHat:
-            return "Unstructured dad hat finished with custom embroidery artwork."
+            return "Unstructured hat finished with custom embroidery artwork."
+        case .gamingDeskGear:
+            return "Bambu Lab printed controller stands, headphone hooks, and desk organizers."
+        case .homeDecorLamps:
+            return "Geometric vases, LED lightboxes, and wall pieces printed in studio filament."
+        case .keychainsCharms:
+            return "Custom name tags, collectible charms, and articulated fidget figures."
         case .custom3DPrint:
-            return "Physical custom 3D print produced from your design or reference."
+            return "Made-to-order physical 3D print from your dimensions, sketch, or idea."
+        case .paintedCanvas:
+            return "Handmade painted canvas and wall art, finished for hanging."
+        case .resinCrafts:
+            return "Handmade resin trays, coasters, charms, and trinket pieces."
+        case .giftSets:
+            return "Personalized craft gift sets and keepsakes assembled by hand."
         }
     }
 
@@ -96,8 +186,8 @@ enum ProductBase: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .oversizedHoodie, .heavyweightTee, .fleeceCrewneck:
             return ["S", "M", "L", "XL", "2XL"]
-        case .stickerPack:
-            return ["Standard Pack"]
+        case .stickerPack, .holographicStickers:
+            return ["Standard Pack", "Large Pack"]
         case .toteBag, .dadHat:
             return ["One Size"]
         case .phoneCase:
@@ -106,8 +196,20 @@ enum ProductBase: String, Codable, CaseIterable, Identifiable {
             return ["11 oz"]
         case .artPoster:
             return ["12×18", "18×24"]
+        case .gamingDeskGear:
+            return ["Controller Stand", "Headphone Hook", "Desk Organizer"]
+        case .homeDecorLamps:
+            return ["Geometric Vase", "LED Lightbox", "Wall Piece"]
+        case .keychainsCharms:
+            return ["Name Tag", "Charm", "Articulated Figure"]
         case .custom3DPrint:
-            return ["Small", "Medium", "Large"]
+            return ["Small", "Medium", "Large", "Custom Dimensions"]
+        case .paintedCanvas:
+            return ["8×10", "11×14", "16×20"]
+        case .resinCrafts:
+            return ["Tray", "Coaster Set", "Charm", "Trinket"]
+        case .giftSets:
+            return ["Keepsake Box", "Gift Set"]
         }
     }
 
@@ -132,8 +234,12 @@ enum ProductBase: String, Codable, CaseIterable, Identifiable {
         case .stickerPack:
             return [
                 ProductSwatch(id: "white", name: "White Vinyl", hex: "F7F7F4"),
-                ProductSwatch(id: "clear", name: "Clear Vinyl", hex: "D9E4EE"),
-                ProductSwatch(id: "holographic", name: "Holographic", hex: "C9B6F2")
+                ProductSwatch(id: "clear", name: "Clear Vinyl", hex: "D9E4EE")
+            ]
+        case .holographicStickers:
+            return [
+                ProductSwatch(id: "holographic", name: "Holographic", hex: "C9B6F2"),
+                ProductSwatch(id: "opal", name: "Opal Shimmer", hex: "D7E7F2")
             ]
         case .toteBag:
             return [
@@ -165,12 +271,25 @@ enum ProductBase: String, Codable, CaseIterable, Identifiable {
                 ProductSwatch(id: "navy", name: "Navy", hex: "1E2A44"),
                 ProductSwatch(id: "stone", name: "Stone", hex: "B7B1A6")
             ]
-        case .custom3DPrint:
+        case .gamingDeskGear, .homeDecorLamps, .keychainsCharms, .custom3DPrint:
+            return Self.filamentSwatches
+        case .paintedCanvas:
             return [
-                ProductSwatch(id: "obsidian", name: "Obsidian", hex: "1B1B20"),
-                ProductSwatch(id: "ivory", name: "Ivory", hex: "EFE6D6"),
-                ProductSwatch(id: "gold", name: "Gold Silk", hex: "C9A45A"),
-                ProductSwatch(id: "violet", name: "Violet", hex: "6A4FB3")
+                ProductSwatch(id: "canvas", name: "Primed Canvas", hex: "EFE6D6"),
+                ProductSwatch(id: "blackCanvas", name: "Black Canvas", hex: "1C1C1F")
+            ]
+        case .resinCrafts:
+            return [
+                ProductSwatch(id: "clearResin", name: "Clear Resin", hex: "D9E4EE"),
+                ProductSwatch(id: "goldResin", name: "Gold Flake", hex: "C9A45A"),
+                ProductSwatch(id: "violetResin", name: "Violet Resin", hex: "6A4FB3"),
+                ProductSwatch(id: "blackResin", name: "Obsidian Resin", hex: "1B1B20")
+            ]
+        case .giftSets:
+            return [
+                ProductSwatch(id: "ivory", name: "Ivory Wrap", hex: "EFE6D6"),
+                ProductSwatch(id: "obsidian", name: "Obsidian Wrap", hex: "1B1B20"),
+                ProductSwatch(id: "gold", name: "Champagne Wrap", hex: "C9A45A")
             ]
         }
     }
@@ -178,13 +297,63 @@ enum ProductBase: String, Codable, CaseIterable, Identifiable {
     var defaultColor: ProductSwatch { colors[0] }
     var defaultSize: String { sizes[0] }
 
-    var isApparel: Bool {
-        switch self {
-        case .oversizedHoodie, .heavyweightTee, .fleeceCrewneck, .dadHat:
-            return true
-        default:
-            return false
+    var optionLabel: String {
+        switch line {
+        case .print3D: return "Filament / Finish"
+        case .artsCrafts: return "Material"
+        case .podMerch: return "Color"
         }
+    }
+
+    var variantLabel: String {
+        switch self {
+        case .oversizedHoodie, .heavyweightTee, .fleeceCrewneck:
+            return "Size"
+        case .gamingDeskGear, .homeDecorLamps, .keychainsCharms, .resinCrafts:
+            return "Style"
+        case .custom3DPrint, .paintedCanvas:
+            return "Size"
+        default:
+            return "Size / Variant"
+        }
+    }
+
+    var optionSummary: String {
+        let names = colors.prefix(3).map(\.name).joined(separator: " · ")
+        if colors.count > 3 {
+            return "\(optionLabel): \(names) +\(colors.count - 3)"
+        }
+        return "\(optionLabel): \(names)"
+    }
+
+    var isStudioCustomizable: Bool { line == .podMerch }
+
+    var mockupStyle: MockupStyle {
+        switch self {
+        case .oversizedHoodie: return .hoodie
+        case .heavyweightTee: return .tee
+        case .fleeceCrewneck: return .crew
+        case .stickerPack: return .sticker
+        case .holographicStickers: return .holoSticker
+        case .toteBag: return .tote
+        case .phoneCase: return .phone
+        case .ceramicMug: return .mug
+        case .artPoster: return .poster
+        case .dadHat: return .hat
+        case .gamingDeskGear: return .deskGear
+        case .homeDecorLamps: return .lampDecor
+        case .keychainsCharms: return .keychain
+        case .custom3DPrint: return .print3D
+        case .paintedCanvas: return .canvas
+        case .resinCrafts: return .resin
+        case .giftSets: return .giftSet
+        }
+    }
+
+    var isApparel: Bool { category == .apparel }
+
+    static func bases(for line: ProductLine) -> [ProductBase] {
+        allCases.filter { $0.line == line }
     }
 }
 
@@ -199,6 +368,27 @@ struct ProductSwatch: Identifiable, Codable, Hashable {
 enum DropKind: String, Codable, CaseIterable, Identifiable {
     case printOnDemand = "Print-on-Demand"
     case customContent = "Custom Content"
+    case print3D = "3D Printed Product"
+    case artsCrafts = "Arts & Crafts Piece"
+    case podMerch = "POD Merch"
+
+    var id: String { rawValue }
+
+    var line: ProductLine? {
+        switch self {
+        case .print3D: return .print3D
+        case .artsCrafts: return .artsCrafts
+        case .podMerch, .printOnDemand: return .podMerch
+        case .customContent: return nil
+        }
+    }
+
+    static var publishableCases: [DropKind] { [.print3D, .artsCrafts, .podMerch] }
+}
+
+enum FulfillmentStatus: String, Codable, CaseIterable, Identifiable {
+    case readyToShip = "Ready-to-Ship"
+    case madeToOrder = "Made-to-Order"
 
     var id: String { rawValue }
 }
@@ -208,6 +398,9 @@ enum RequestCategory: String, Codable, CaseIterable, Identifiable {
     case artwork = "Custom Artwork/Logo"
     case print3D = "3D Print"
     case stickers = "Stickers & Accessories"
+    case handmadeCraft = "Handmade Art / Craft"
+    case customShirt = "Custom Shirt / Hoodie"
+    case customStickers = "Custom Stickers"
     case customContent = "Custom Content"
     case general = "General Question"
 

@@ -10,8 +10,51 @@ struct CreatorDrop: Identifiable, Codable, Hashable {
     var price: Decimal
     var artworkFileName: String?
     var createdAt: Date
+    var fulfillment: FulfillmentStatus
+    var materialDetails: String
 
-    var isPhysical: Bool { kind == .printOnDemand }
+    var isPhysical: Bool { kind != .customContent }
+
+    init(
+        id: UUID,
+        title: String,
+        details: String,
+        category: String,
+        kind: DropKind,
+        baseProducts: [ProductBase],
+        price: Decimal,
+        artworkFileName: String?,
+        createdAt: Date,
+        fulfillment: FulfillmentStatus = .madeToOrder,
+        materialDetails: String = ""
+    ) {
+        self.id = id
+        self.title = title
+        self.details = details
+        self.category = category
+        self.kind = kind
+        self.baseProducts = baseProducts
+        self.price = price
+        self.artworkFileName = artworkFileName
+        self.createdAt = createdAt
+        self.fulfillment = fulfillment
+        self.materialDetails = materialDetails
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        title = try container.decode(String.self, forKey: .title)
+        details = try container.decode(String.self, forKey: .details)
+        category = try container.decode(String.self, forKey: .category)
+        kind = try container.decode(DropKind.self, forKey: .kind)
+        baseProducts = try container.decode([ProductBase].self, forKey: .baseProducts)
+        price = try container.decode(Decimal.self, forKey: .price)
+        artworkFileName = try container.decodeIfPresent(String.self, forKey: .artworkFileName)
+        createdAt = try container.decode(Date.self, forKey: .createdAt)
+        fulfillment = try container.decodeIfPresent(FulfillmentStatus.self, forKey: .fulfillment) ?? .madeToOrder
+        materialDetails = try container.decodeIfPresent(String.self, forKey: .materialDetails) ?? ""
+    }
 }
 
 struct DesignLayer: Identifiable, Codable, Hashable {

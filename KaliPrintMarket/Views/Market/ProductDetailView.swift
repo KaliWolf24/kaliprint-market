@@ -23,6 +23,7 @@ struct ProductDetailView: View {
                         .frame(maxWidth: 520)
                         .frame(maxWidth: .infinity)
 
+                    StatusChip(text: product.line.rawValue, tint: product.line == .print3D ? KPTheme.violet : KPTheme.gold)
                     Text(product.name)
                         .font(.largeTitle.weight(.bold))
                         .foregroundStyle(KPTheme.textPrimary)
@@ -35,22 +36,30 @@ struct ProductDetailView: View {
 
                     GlassCard {
                         VStack(alignment: .leading, spacing: 14) {
-                            Text("Color")
+                            Text(product.optionLabel)
                                 .font(.headline)
                                 .foregroundStyle(KPTheme.textPrimary)
                             ColorSwatchRow(swatches: product.colors, selection: $color)
-                            Text("Size / Variant")
+                            Text(product.variantLabel)
                                 .font(.headline)
                                 .foregroundStyle(KPTheme.textPrimary)
                             SizeSelector(sizes: product.sizes, selection: $size)
                         }
                     }
 
-                    Button("Open in Design Studio") {
-                        store.openStudio(product: product, color: color, size: size)
-                        dismiss()
+                    if product.isStudioCustomizable {
+                        Button("Open in Design Studio") {
+                            store.openStudio(product: product, color: color, size: size)
+                            dismiss()
+                        }
+                        .buttonStyle(GoldButtonStyle())
+                    } else {
+                        Button("Customize artwork in Design Studio") {
+                            store.openStudio(product: product, color: color, size: size)
+                            dismiss()
+                        }
+                        .buttonStyle(GoldButtonStyle())
                     }
-                    .buttonStyle(GoldButtonStyle())
 
                     Button(added ? "Added to Cart" : "Add Configured Item to Cart") {
                         store.addToCart(product: product, color: color, size: size)
@@ -82,7 +91,7 @@ struct DropDetailView: View {
 
     init(drop: CreatorDrop) {
         self.drop = drop
-        let base = drop.baseProducts.first ?? .heavyweightTee
+        let base = drop.baseProducts.first ?? drop.kind.line.flatMap { ProductBase.bases(for: $0).first } ?? .heavyweightTee
         _selectedBase = State(initialValue: base)
         _color = State(initialValue: base.defaultColor)
         _size = State(initialValue: base.defaultSize)
@@ -100,21 +109,29 @@ struct DropDetailView: View {
                         ProductMockupView(product: selectedBase, swatch: color)
                     }
 
-                    StatusChip(text: drop.kind.rawValue, tint: drop.isPhysical ? KPTheme.gold : KPTheme.violet)
+                    HStack {
+                        StatusChip(text: drop.kind.rawValue, tint: drop.isPhysical ? KPTheme.gold : KPTheme.violet)
+                        StatusChip(text: drop.fulfillment.rawValue, tint: drop.fulfillment == .readyToShip ? KPTheme.success : KPTheme.ice)
+                    }
                     Text(drop.title)
                         .font(.largeTitle.weight(.bold))
                         .foregroundStyle(KPTheme.textPrimary)
                     Text(drop.details)
                         .foregroundStyle(KPTheme.textSecondary)
+                    if !drop.materialDetails.isEmpty {
+                        Text(drop.materialDetails)
+                            .font(.subheadline)
+                            .foregroundStyle(KPTheme.ice)
+                    }
 
                     if drop.isPhysical {
                         Text(drop.price.currencyString)
                             .font(.title2.weight(.semibold))
                             .foregroundStyle(KPTheme.gold)
 
-                        if !drop.baseProducts.isEmpty {
-                            GlassCard {
-                                VStack(alignment: .leading, spacing: 12) {
+                        GlassCard {
+                            VStack(alignment: .leading, spacing: 12) {
+                                if drop.baseProducts.count > 1 {
                                     Text("Product base")
                                         .font(.headline)
                                     ScrollView(.horizontal, showsIndicators: false) {
@@ -134,28 +151,34 @@ struct DropDetailView: View {
                                             }
                                         }
                                     }
-                                    ColorSwatchRow(swatches: selectedBase.colors, selection: $color)
-                                    SizeSelector(sizes: selectedBase.sizes, selection: $size)
                                 }
+                                Text(selectedBase.optionLabel)
+                                    .font(.headline)
+                                ColorSwatchRow(swatches: selectedBase.colors, selection: $color)
+                                Text(selectedBase.variantLabel)
+                                    .font(.headline)
+                                SizeSelector(sizes: selectedBase.sizes, selection: $size)
                             }
+                        }
 
+                        if selectedBase.isStudioCustomizable {
                             Button("Customize in Design Studio") {
                                 store.openStudio(product: selectedBase, color: color, size: size, drop: drop)
                                 dismiss()
                             }
                             .buttonStyle(GoldButtonStyle())
-
-                            Button("Add to Cart") {
-                                store.addToCart(
-                                    product: selectedBase,
-                                    color: color,
-                                    size: size,
-                                    drop: drop,
-                                    unitPrice: drop.price
-                                )
-                            }
-                            .buttonStyle(GoldButtonStyle(filled: false))
                         }
+
+                        Button("Add to Cart") {
+                            store.addToCart(
+                                product: selectedBase,
+                                color: color,
+                                size: size,
+                                drop: drop,
+                                unitPrice: drop.price
+                            )
+                        }
+                        .buttonStyle(GoldButtonStyle(filled: selectedBase.isStudioCustomizable ? false : true))
                     } else {
                         GlassCard {
                             VStack(alignment: .leading, spacing: 8) {

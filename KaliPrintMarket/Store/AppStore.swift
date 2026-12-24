@@ -14,6 +14,7 @@ final class AppStore: ObservableObject {
     @Published var selectedTab: AppTab = .market
     @Published var studioLaunch: StudioLaunch?
     @Published var pendingAskMockupFileName: String?
+    @Published var pendingAskCategory: RequestCategory?
     @Published var creatorUnlocked = false
 
     private let persistence = PersistenceController.shared

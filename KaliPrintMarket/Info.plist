@@ -27,7 +27,7 @@
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>KaliPrint Market saves exported product mockups to your photo library when you choose to keep a rendered design.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>KaliPrint Market uses your photo library so you can import artwork for custom print designs and attach reference photos to Ask &amp; Request inquiries.</string>
+	<string>KaliPrint Market uses your photo library and Camera Roll so you can import artwork for custom print designs, list finished products, and attach reference photos to Ask &amp; Request inquiries.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

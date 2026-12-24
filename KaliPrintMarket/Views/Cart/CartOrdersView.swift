@@ -37,7 +37,7 @@ struct CartOrdersView: View {
         VStack(alignment: .leading, spacing: 12) {
             SectionHeader(
                 title: "Shopping Cart",
-                subtitle: "Physical print-on-demand merch and custom 3D prints only."
+                subtitle: "Physical 3D prints, handmade crafts, and print-on-demand merch only."
             )
             if store.cart.isEmpty {
                 GlassCard {

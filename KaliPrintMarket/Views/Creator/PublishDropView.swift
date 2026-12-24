@@ -8,31 +8,33 @@ struct PublishDropView: View {
 
     @State private var title = ""
     @State private var details = ""
-    @State private var category = "Apparel"
-    @State private var kind: DropKind = .printOnDemand
-    @State private var selectedBases: Set<ProductBase> = [.heavyweightTee]
-    @State private var priceText = "28"
+    @State private var category = "3D Prints"
+    @State private var kind: DropKind = .print3D
+    @State private var fulfillment: FulfillmentStatus = .madeToOrder
+    @State private var materialDetails = "Matte Black, Snow White, Silk Gold, Galaxy Violet, Metallic Silver, Multi-Color AMS"
+    @State private var selectedBases: Set<ProductBase> = [.gamingDeskGear]
+    @State private var priceText = "32"
     @State private var pickerItem: PhotosPickerItem?
     @State private var artwork: UIImage?
 
     var body: some View {
         NavigationStack {
             Form {
-                Section("Listing") {
-                    TextField("Title", text: $title)
-                    TextField("Category", text: $category)
-                    Picker("Type", selection: $kind) {
-                        ForEach(DropKind.allCases) { item in
+                Section("What are you listing?") {
+                    Picker("Product line", selection: $kind) {
+                        ForEach(DropKind.publishableCases) { item in
                             Text(item.rawValue).tag(item)
                         }
                     }
-                    TextEditor(text: $details)
-                        .frame(minHeight: 110)
+                    .pickerStyle(.segmented)
+                    .onChange(of: kind) { newValue in
+                        applyDefaults(for: newValue)
+                    }
                 }
 
-                Section("Artwork") {
+                Section("Photos from Camera Roll") {
                     PhotosPicker(selection: $pickerItem, matching: .images) {
-                        Label(artwork == nil ? "Choose artwork from Photos" : "Artwork selected", systemImage: "photo")
+                        Label(artwork == nil ? "Choose photos from Camera Roll" : "Photo selected", systemImage: "photo.on.rectangle")
                     }
                     if let artwork {
                         Image(uiImage: artwork)
@@ -42,29 +44,36 @@ struct PublishDropView: View {
                     }
                 }
 
-                if kind == .printOnDemand {
-                    Section("Physical product bases") {
-                        ForEach(ProductBase.allCases) { base in
-                            Toggle(base.name, isOn: Binding(
-                                get: { selectedBases.contains(base) },
-                                set: { isOn in
-                                    if isOn { selectedBases.insert(base) } else { selectedBases.remove(base) }
-                                }
-                            ))
+                Section("Listing") {
+                    TextField("Title", text: $title)
+                    TextField("Category", text: $category)
+                    TextEditor(text: $details)
+                        .frame(minHeight: 110)
+                    TextField("Price (USD)", text: $priceText)
+                        .keyboardType(.decimalPad)
+                    TextField(materialPlaceholder, text: $materialDetails)
+                    Picker("Availability", selection: $fulfillment) {
+                        ForEach(FulfillmentStatus.allCases) { status in
+                            Text(status.rawValue).tag(status)
                         }
-                        TextField("Price (USD)", text: $priceText)
-                            .keyboardType(.decimalPad)
                     }
-                } else {
-                    Section {
-                        Text("Custom content listings appear on Market and send customers to the free Ask & Request desk. They are not sold through Cart.")
-                            .font(.footnote)
+                    .pickerStyle(.segmented)
+                }
+
+                Section(baseSectionTitle) {
+                    ForEach(availableBases) { base in
+                        Toggle(base.name, isOn: Binding(
+                            get: { selectedBases.contains(base) },
+                            set: { isOn in
+                                if isOn { selectedBases.insert(base) } else { selectedBases.remove(base) }
+                            }
+                        ))
                     }
                 }
             }
             .scrollContentBackground(.hidden)
             .background(KPTheme.obsidian)
-            .navigationTitle("Publish Drop")
+            .navigationTitle("Publish Listing")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
@@ -85,13 +94,51 @@ struct PublishDropView: View {
         .preferredColorScheme(.dark)
     }
 
-    private var canPublish: Bool {
-        let hasTitle = !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        let hasDetails = !details.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        if kind == .printOnDemand {
-            return hasTitle && hasDetails && !selectedBases.isEmpty && Decimal(string: priceText) != nil
+    private var availableBases: [ProductBase] {
+        ProductBase.bases(for: kind.line ?? .print3D)
+    }
+
+    private var baseSectionTitle: String {
+        switch kind {
+        case .print3D: return "3D print type"
+        case .artsCrafts: return "Craft type"
+        default: return "Merch bases"
         }
-        return hasTitle && hasDetails
+    }
+
+    private var materialPlaceholder: String {
+        switch kind {
+        case .print3D: return "Filament / finish details"
+        case .artsCrafts: return "Material details"
+        default: return "Garment or print details"
+        }
+    }
+
+    private var canPublish: Bool {
+        !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && !details.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && !selectedBases.isEmpty
+            && Decimal(string: priceText) != nil
+    }
+
+    private func applyDefaults(for kind: DropKind) {
+        switch kind {
+        case .print3D:
+            category = "3D Prints"
+            selectedBases = [.gamingDeskGear]
+            priceText = "32"
+            materialDetails = "Matte Black, Snow White, Silk Gold, Galaxy Violet, Metallic Silver, Multi-Color AMS"
+        case .artsCrafts:
+            category = "Arts & Crafts"
+            selectedBases = [.paintedCanvas]
+            priceText = "48"
+            materialDetails = "Handmade painted canvas, resin, and craft materials"
+        default:
+            category = "POD Merch"
+            selectedBases = [.heavyweightTee]
+            priceText = "28"
+            materialDetails = "Customizable print-on-demand garment or merch"
+        }
     }
 
     private func publish() {
@@ -105,10 +152,12 @@ struct PublishDropView: View {
             details: details.trimmingCharacters(in: .whitespacesAndNewlines),
             category: category.trimmingCharacters(in: .whitespacesAndNewlines),
             kind: kind,
-            baseProducts: kind == .printOnDemand ? Array(selectedBases) : [],
-            price: kind == .printOnDemand ? (Decimal(string: priceText) ?? 0) : 0,
+            baseProducts: Array(selectedBases),
+            price: Decimal(string: priceText) ?? 0,
             artworkFileName: fileName,
-            createdAt: Date()
+            createdAt: Date(),
+            fulfillment: fulfillment,
+            materialDetails: materialDetails.trimmingCharacters(in: .whitespacesAndNewlines)
         )
         store.publishDrop(drop)
         dismiss()

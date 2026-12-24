@@ -98,11 +98,17 @@ struct DesignStudioView: View {
                             Text(base.name).tag(base)
                         }
                     }
+                    Text(product.optionLabel)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(KPTheme.textSecondary)
                     .onChange(of: product) { newValue in
                         color = newValue.defaultColor
                         size = newValue.defaultSize
                     }
                     ColorSwatchRow(swatches: product.colors, selection: $color)
+                    Text(product.variantLabel)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(KPTheme.textSecondary)
                     SizeSelector(sizes: product.sizes, selection: $size)
                 }
             }
@@ -386,36 +392,38 @@ struct InteractiveMockupCanvas: View {
     }
 
     private func zoneSize(side: CGFloat) -> CGSize {
-        switch product {
-        case .oversizedHoodie, .heavyweightTee, .fleeceCrewneck:
+        switch product.mockupStyle {
+        case .hoodie, .tee, .crew:
             return CGSize(width: side * 0.34, height: side * 0.34)
-        case .stickerPack:
+        case .sticker, .holoSticker:
             return CGSize(width: side * 0.46, height: side * 0.46)
-        case .toteBag:
+        case .tote:
             return CGSize(width: side * 0.38, height: side * 0.36)
-        case .phoneCase:
+        case .phone:
             return CGSize(width: side * 0.34, height: side * 0.58)
-        case .ceramicMug:
+        case .mug:
             return CGSize(width: side * 0.32, height: side * 0.34)
-        case .artPoster:
+        case .poster, .canvas:
             return CGSize(width: side * 0.46, height: side * 0.62)
-        case .dadHat:
+        case .hat:
             return CGSize(width: side * 0.28, height: side * 0.18)
-        case .custom3DPrint:
+        case .print3D, .deskGear, .lampDecor, .keychain, .resin, .giftSet:
             return CGSize(width: side * 0.34, height: side * 0.28)
         }
     }
 
     private func zoneOffset(side: CGFloat) -> CGSize {
-        switch product {
-        case .oversizedHoodie: return CGSize(width: 0, height: side * 0.04)
-        case .heavyweightTee, .fleeceCrewneck: return CGSize(width: 0, height: side * 0.02)
-        case .toteBag: return CGSize(width: 0, height: side * 0.08)
-        case .phoneCase: return CGSize(width: 0, height: side * 0.04)
-        case .ceramicMug: return CGSize(width: -side * 0.06, height: 0)
-        case .dadHat: return CGSize(width: 0, height: -side * 0.02)
-        case .custom3DPrint: return CGSize(width: 0, height: side * 0.02)
-        default: return .zero
+        switch product.mockupStyle {
+        case .hoodie: return CGSize(width: 0, height: side * 0.04)
+        case .tee, .crew: return CGSize(width: 0, height: side * 0.02)
+        case .tote: return CGSize(width: 0, height: side * 0.08)
+        case .phone: return CGSize(width: 0, height: side * 0.04)
+        case .mug: return CGSize(width: -side * 0.06, height: 0)
+        case .hat: return CGSize(width: 0, height: -side * 0.02)
+        case .print3D, .deskGear, .lampDecor, .keychain, .resin, .giftSet:
+            return CGSize(width: 0, height: side * 0.02)
+        case .sticker, .holoSticker, .poster, .canvas:
+            return .zero
         }
     }
 }

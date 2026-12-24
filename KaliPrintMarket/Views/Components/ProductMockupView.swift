@@ -39,8 +39,8 @@ struct ProductMockupView: View {
     @ViewBuilder
     private func productBody(side: CGFloat) -> some View {
         let tint = swatch.color
-        switch product {
-        case .oversizedHoodie:
+        switch product.mockupStyle {
+        case .hoodie:
             HoodieShape()
                 .fill(tint)
                 .overlay(HoodieShape().stroke(Color.white.opacity(0.12), lineWidth: 1))
@@ -51,31 +51,31 @@ struct ProductMockupView: View {
                         .offset(y: side * 0.10)
                 }
                 .frame(width: side * 0.78, height: side * 0.82)
-        case .heavyweightTee:
+        case .tee:
             TeeShape()
                 .fill(tint)
                 .overlay(TeeShape().stroke(Color.white.opacity(0.12), lineWidth: 1))
                 .frame(width: side * 0.78, height: side * 0.80)
-        case .fleeceCrewneck:
+        case .crew:
             CrewShape()
                 .fill(tint)
                 .overlay(CrewShape().stroke(Color.white.opacity(0.12), lineWidth: 1))
                 .frame(width: side * 0.78, height: side * 0.80)
-        case .stickerPack:
+        case .sticker, .holoSticker:
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .fill(tint)
                 .overlay(
                     RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .stroke(Color.white.opacity(0.35), lineWidth: 2)
+                        .stroke(product.mockupStyle == .holoSticker ? KPTheme.violet.opacity(0.8) : Color.white.opacity(0.35), lineWidth: 2)
                 )
                 .frame(width: side * 0.62, height: side * 0.62)
                 .rotationEffect(.degrees(-6))
-        case .toteBag:
+        case .tote:
             ToteShape()
                 .fill(tint)
                 .overlay(ToteShape().stroke(Color.white.opacity(0.14), lineWidth: 1))
                 .frame(width: side * 0.62, height: side * 0.78)
-        case .phoneCase:
+        case .phone:
             RoundedRectangle(cornerRadius: side * 0.08, style: .continuous)
                 .fill(tint)
                 .overlay(
@@ -89,12 +89,12 @@ struct ProductMockupView: View {
                         .padding(.top, side * 0.05)
                 }
                 .frame(width: side * 0.46, height: side * 0.82)
-        case .ceramicMug:
+        case .mug:
             MugShape()
                 .fill(tint)
                 .overlay(MugShape().stroke(Color.white.opacity(0.16), lineWidth: 1))
                 .frame(width: side * 0.70, height: side * 0.62)
-        case .artPoster:
+        case .poster, .canvas:
             RoundedRectangle(cornerRadius: 6, style: .continuous)
                 .fill(tint)
                 .overlay(
@@ -102,16 +102,36 @@ struct ProductMockupView: View {
                         .stroke(KPTheme.gold.opacity(0.35), lineWidth: 8)
                 )
                 .frame(width: side * 0.58, height: side * 0.78)
-        case .dadHat:
+        case .hat:
             HatShape()
                 .fill(tint)
                 .overlay(HatShape().stroke(Color.white.opacity(0.14), lineWidth: 1))
                 .frame(width: side * 0.78, height: side * 0.52)
-        case .custom3DPrint:
+        case .print3D, .deskGear:
             Print3DShape()
                 .fill(tint)
                 .overlay(Print3DShape().stroke(Color.white.opacity(0.18), lineWidth: 1))
                 .frame(width: side * 0.58, height: side * 0.62)
+        case .lampDecor:
+            VaseShape()
+                .fill(tint)
+                .overlay(VaseShape().stroke(Color.white.opacity(0.18), lineWidth: 1))
+                .frame(width: side * 0.46, height: side * 0.70)
+        case .keychain:
+            KeychainShape()
+                .fill(tint)
+                .overlay(KeychainShape().stroke(Color.white.opacity(0.18), lineWidth: 1))
+                .frame(width: side * 0.42, height: side * 0.62)
+        case .resin:
+            ResinTrayShape()
+                .fill(tint)
+                .overlay(ResinTrayShape().stroke(Color.white.opacity(0.2), lineWidth: 1))
+                .frame(width: side * 0.70, height: side * 0.46)
+        case .giftSet:
+            GiftBoxShape()
+                .fill(tint)
+                .overlay(GiftBoxShape().stroke(Color.white.opacity(0.18), lineWidth: 1))
+                .frame(width: side * 0.62, height: side * 0.58)
         }
     }
 
@@ -211,45 +231,43 @@ struct ProductMockupView: View {
     }
 
     private func printZoneSize(side: CGFloat) -> CGSize {
-        switch product {
-        case .oversizedHoodie, .heavyweightTee, .fleeceCrewneck:
+        switch product.mockupStyle {
+        case .hoodie, .tee, .crew:
             return CGSize(width: side * 0.34, height: side * 0.34)
-        case .stickerPack:
+        case .sticker, .holoSticker:
             return CGSize(width: side * 0.46, height: side * 0.46)
-        case .toteBag:
+        case .tote:
             return CGSize(width: side * 0.38, height: side * 0.36)
-        case .phoneCase:
+        case .phone:
             return CGSize(width: side * 0.34, height: side * 0.58)
-        case .ceramicMug:
+        case .mug:
             return CGSize(width: side * 0.32, height: side * 0.34)
-        case .artPoster:
+        case .poster, .canvas:
             return CGSize(width: side * 0.46, height: side * 0.62)
-        case .dadHat:
+        case .hat:
             return CGSize(width: side * 0.28, height: side * 0.18)
-        case .custom3DPrint:
+        case .print3D, .deskGear, .lampDecor, .keychain, .resin, .giftSet:
             return CGSize(width: side * 0.34, height: side * 0.28)
         }
     }
 
     private func printZoneOffset(side: CGFloat) -> CGSize {
-        switch product {
-        case .oversizedHoodie:
+        switch product.mockupStyle {
+        case .hoodie:
             return CGSize(width: 0, height: side * 0.04)
-        case .heavyweightTee, .fleeceCrewneck:
+        case .tee, .crew:
             return CGSize(width: 0, height: side * 0.02)
-        case .stickerPack:
+        case .sticker, .holoSticker, .poster, .canvas:
             return .zero
-        case .toteBag:
+        case .tote:
             return CGSize(width: 0, height: side * 0.08)
-        case .phoneCase:
+        case .phone:
             return CGSize(width: 0, height: side * 0.04)
-        case .ceramicMug:
+        case .mug:
             return CGSize(width: -side * 0.06, height: 0)
-        case .artPoster:
-            return .zero
-        case .dadHat:
+        case .hat:
             return CGSize(width: 0, height: -side * 0.02)
-        case .custom3DPrint:
+        case .print3D, .deskGear, .lampDecor, .keychain, .resin, .giftSet:
             return CGSize(width: 0, height: side * 0.02)
         }
     }
@@ -343,6 +361,59 @@ struct HatShape: Shape {
         let h = rect.height
         path.addEllipse(in: CGRect(x: w * 0.18, y: h * 0.18, width: w * 0.64, height: h * 0.58))
         path.addEllipse(in: CGRect(x: w * 0.08, y: h * 0.58, width: w * 0.84, height: h * 0.28))
+        return path
+    }
+}
+
+struct VaseShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let w = rect.width
+        let h = rect.height
+        path.move(to: CGPoint(x: w * 0.34, y: h * 0.10))
+        path.addLine(to: CGPoint(x: w * 0.66, y: h * 0.10))
+        path.addQuadCurve(to: CGPoint(x: w * 0.78, y: h * 0.42), control: CGPoint(x: w * 0.86, y: h * 0.22))
+        path.addQuadCurve(to: CGPoint(x: w * 0.62, y: h * 0.90), control: CGPoint(x: w * 0.86, y: h * 0.72))
+        path.addLine(to: CGPoint(x: w * 0.38, y: h * 0.90))
+        path.addQuadCurve(to: CGPoint(x: w * 0.22, y: h * 0.42), control: CGPoint(x: w * 0.14, y: h * 0.72))
+        path.addQuadCurve(to: CGPoint(x: w * 0.34, y: h * 0.10), control: CGPoint(x: w * 0.14, y: h * 0.22))
+        path.closeSubpath()
+        return path
+    }
+}
+
+struct KeychainShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let w = rect.width
+        let h = rect.height
+        path.addEllipse(in: CGRect(x: w * 0.34, y: h * 0.06, width: w * 0.32, height: h * 0.22))
+        path.addRoundedRect(
+            in: CGRect(x: w * 0.18, y: h * 0.30, width: w * 0.64, height: h * 0.58),
+            cornerSize: CGSize(width: 18, height: 18)
+        )
+        return path
+    }
+}
+
+struct ResinTrayShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.addRoundedRect(in: rect.insetBy(dx: rect.width * 0.06, dy: rect.height * 0.12), cornerSize: CGSize(width: 22, height: 22))
+        return path
+    }
+}
+
+struct GiftBoxShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let w = rect.width
+        let h = rect.height
+        path.addRoundedRect(in: CGRect(x: w * 0.12, y: h * 0.28, width: w * 0.76, height: h * 0.60), cornerSize: CGSize(width: 10, height: 10))
+        path.addRect(CGRect(x: w * 0.46, y: h * 0.28, width: w * 0.08, height: h * 0.60))
+        path.addRect(CGRect(x: w * 0.12, y: h * 0.52, width: w * 0.76, height: h * 0.08))
+        path.addEllipse(in: CGRect(x: w * 0.30, y: h * 0.10, width: w * 0.18, height: h * 0.20))
+        path.addEllipse(in: CGRect(x: w * 0.52, y: h * 0.10, width: w * 0.18, height: h * 0.20))
         return path
     }
 }

@@ -120,13 +120,13 @@ struct CreatorHubView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Katie’s mobile admin studio")
                             .font(.title3.weight(.semibold))
-                        Text("Publish drops, answer Ask & Request threads, advance physical orders, and back up store data from this iPhone.")
+                        Text("Publish finished 3D prints, handmade crafts, or POD merch from Camera Roll, answer Ask & Request threads, advance physical orders, and back up store data from this iPhone.")
                             .font(.subheadline)
                             .foregroundStyle(KPTheme.textSecondary)
                     }
                 }
 
-                Button("Publish New Drop") {
+                Button("Publish 3D Print, Craft, or Merch") {
                     showPublisher = true
                     Haptics.light()
                 }
@@ -149,7 +149,7 @@ struct CreatorHubView: View {
                     EmptyStateView(
                         icon: "square.stack.3d.up",
                         title: "Nothing published yet",
-                        message: "Create a print-on-demand design or custom content listing to show it on Market."
+                        message: "Publish a finished 3D printed product, arts and crafts piece, or POD merch item to show it on Market."
                     )
                     .frame(maxWidth: .infinity)
                 }
@@ -162,9 +162,15 @@ struct CreatorHubView: View {
                                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(drop.title).font(.headline)
-                                Text(drop.kind.rawValue)
+                                Text("\(drop.kind.rawValue) · \(drop.fulfillment.rawValue)")
                                     .font(.caption)
                                     .foregroundStyle(KPTheme.gold)
+                                if !drop.materialDetails.isEmpty {
+                                    Text(drop.materialDetails)
+                                        .font(.caption2)
+                                        .foregroundStyle(KPTheme.textMuted)
+                                        .lineLimit(2)
+                                }
                                 Text(drop.isPhysical ? drop.price.currencyString : "Ask & Request listing")
                                     .font(.subheadline)
                                     .foregroundStyle(KPTheme.textSecondary)

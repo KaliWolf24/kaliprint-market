@@ -6,6 +6,7 @@ struct AskRequestView: View {
     @EnvironmentObject private var store: AppStore
     @State private var showComposer = false
     @State private var selectedTicket: AskTicket?
+    @State private var composerCategory: RequestCategory = .print3D
 
     var body: some View {
         NavigationStack {
@@ -16,7 +17,7 @@ struct AskRequestView: View {
                             Text("Ask & Request Desk")
                                 .font(.title3.weight(.semibold))
                                 .foregroundStyle(KPTheme.textPrimary)
-                            Text("Ask about a custom hoodie design, a 3D print, a logo, a merch line, or custom content. This desk is a free Q&A thread with Katie — digital custom content is never checked out in the app.")
+                            Text("Ask about a custom 3D print, handmade art, a shirt or hoodie, stickers, or custom content. This desk is a free Q&A thread with Katie — digital custom content is never checked out in the app.")
                                 .font(.subheadline)
                                 .foregroundStyle(KPTheme.textSecondary)
                             promptChips
@@ -24,6 +25,7 @@ struct AskRequestView: View {
                     }
 
                     Button("New question or request") {
+                        composerCategory = .general
                         showComposer = true
                         Haptics.light()
                     }
@@ -53,8 +55,15 @@ struct AskRequestView: View {
             }
             .navigationTitle("Ask & Request")
             .sheet(isPresented: $showComposer) {
-                AskComposerView()
+                AskComposerView(initialCategory: composerCategory)
                     .environmentObject(store)
+            }
+            .onAppear {
+                if let pending = store.pendingAskCategory {
+                    composerCategory = pending
+                    store.pendingAskCategory = nil
+                    showComposer = true
+                }
             }
             .sheet(item: $selectedTicket) { ticket in
                 RequestThreadView(ticketID: ticket.id, asCreator: false)
@@ -65,15 +74,19 @@ struct AskRequestView: View {
     }
 
     private var promptChips: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            ForEach([
-                "Need a custom hoodie design?",
-                "Want a custom 3D print?",
-                "Looking for a logo, merch line, or custom content?"
-            ], id: \.self) { prompt in
-                Text(prompt)
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(KPTheme.ice)
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Quick picks")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(KPTheme.gold)
+            FlexibleChipRow(chips: [
+                ("Custom 3D Print", RequestCategory.print3D),
+                ("Handmade Art / Craft", RequestCategory.handmadeCraft),
+                ("Custom Shirt / Hoodie", RequestCategory.customShirt),
+                ("Custom Stickers", RequestCategory.customStickers)
+            ]) { category in
+                composerCategory = category
+                showComposer = true
+                Haptics.selection()
             }
         }
         .padding(.top, 4)
@@ -106,11 +119,35 @@ struct AskRequestView: View {
     }
 }
 
+struct FlexibleChipRow: View {
+    let chips: [(String, RequestCategory)]
+    var onTap: (RequestCategory) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(chips, id: \.0) { chip in
+                Button {
+                    onTap(chip.1)
+                } label: {
+                    Text(chip.0)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(KPTheme.obsidian)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .background(Capsule().fill(KPTheme.gold))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+}
+
 struct AskComposerView: View {
     @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
 
-    @State private var category: RequestCategory = .apparel
+    var initialCategory: RequestCategory = .print3D
+    @State private var category: RequestCategory = .print3D
     @State private var details = ""
     @State private var budget = ""
     @State private var timeline = ""
@@ -166,6 +203,7 @@ struct AskComposerView: View {
                 }
             }
             .onAppear {
+                category = initialCategory
                 mockupFileName = store.pendingAskMockupFileName
             }
             .onChange(of: pickerItem) { newItem in
