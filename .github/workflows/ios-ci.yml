@@ -1,0 +1,30 @@
+name: iOS CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ios-ci-${{ github.event_name }}-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build for iOS Simulator
+        run: >
+          xcodebuild build
+          -project KaliPrintMarket.xcodeproj
+          -scheme KaliPrintMarket
+          -destination 'generic/platform=iOS Simulator'
+          CODE_SIGNING_ALLOWED=NO
