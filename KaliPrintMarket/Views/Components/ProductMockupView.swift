@@ -441,6 +441,7 @@ struct Print3DShape: Shape {
     }
 }
 
+@MainActor
 enum MockupRenderer {
     static func render(product: ProductBase, swatch: ProductSwatch, layers: [DesignLayer], store: AppStore) -> UIImage? {
         let view = ProductMockupView(product: product, swatch: swatch, layers: layers, compact: false, interactive: false)
